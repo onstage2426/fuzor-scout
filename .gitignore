@@ -1,0 +1,10 @@
+vendor/
+composer.lock
+.phpunit.result.cache
+.phpunit.cache/
+infection.log
+infection-summary.log
+# Written to the root by a mutant that empties the index path
+/.definition
+/.lock
+/.rebuild

@@ -1,0 +1,19 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: max
+    paths:
+        - src
+        - tests
+    ignoreErrors:
+        # The methods Scout's Searchable trait adds to a model: no interface declares them, so they
+        # are called in this one class, which checks what they return.
+        -
+            message: '#^Call to an undefined (static )?method Illuminate\\Database\\Eloquent\\Model::\w+\(\)\.$#'
+            path: src/SearchableModel.php
+        # Scout's Engine::cursor() says it returns a Collection; Scout's Builder::cursor() returns what
+        # lazyMap() gives, a LazyCollection, which is what Scout's own engines return too.
+        -
+            identifier: method.childReturnType
+            path: src/FuzorEngine.php

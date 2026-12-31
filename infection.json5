@@ -1,0 +1,46 @@
+// Mutants that cannot change a result are listed by their whole original line (an exact,
+// escaped copy), with the reason above each.
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": [
+            "src"
+        ]
+    },
+    "testFramework": "phpunit",
+    "timeout": 120,
+    "logs": {
+        "text": "infection.log",
+        "summary": "infection-summary.log"
+    },
+    "mutators": {
+        "@default": true,
+        // An array key: PHP stores a numeric string key as an int whatever the cast; the cast is
+        // there for the type.
+        "CastString": {
+            "ignoreSourceCodeByRegex": [
+                "\\$options\\[\\(string\\) \\$name\\] \\= \\$value;",
+                "\\$checked\\[\\(string\\) \\$field\\] \\= is_array\\(\\$values\\)"
+            ]
+        },
+        // Fuzor reads a negative offset as 0, so page 0 is page 1 either way.
+        "DecrementInteger": {
+            "ignoreSourceCodeByRegex": [
+                "'offset' \\=\\> \\(max\\(1, \\$page\\) \\- 1\\) \\* \\$perPage,"
+            ]
+        },
+        // A condition that is no array has no field name either: both sides refuse it.
+        "LogicalOr": {
+            "ignoreSourceCodeByRegex": [
+                "if \\(\\!is_array\\(\\$order\\) \\|\\| \\!is_string\\(\\$order\\['column'\\] \\?\\? null\\) \\|\\| \\!is_string\\(\\$order\\['direction'\\] \\?\\? null\\)\\) \\{"
+            ]
+        },
+        // Eloquent's __callStatic() calls a static method the caller cannot see from inside the
+        // model, so searchIndex() works from outside when it is protected too.
+        "PublicVisibility": {
+            "ignoreSourceCodeByRegex": [
+                "public static function searchIndex\\(\\)\\: Index"
+            ]
+        }
+    }
+}
